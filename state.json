@@ -192,7 +192,7 @@
         "oggi": {
             "score": 0.7,
             "wind_gust_kmh": 13.7,
-            "rain_peak": 1.0
+            "rain_peak": 0.5
         }
     }
 }
