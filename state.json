@@ -181,10 +181,38 @@
         "status": "ok"
     },
     "fulmini": {
-        "last_check_ts": "2026-12-19T01:49:05.551517+01:00",
-        "recent_strikes": [],
-        "total_in_window": 0,
-        "status": "ok",
+        "last_check_ts": "2026-12-19T02:04:30.614159+01:00",
+        "recent_strikes": [
+            {
+                "lat": 44.0852,
+                "lon": 9.6376,
+                "time": "2026-12-19T02:00:00+01:00",
+                "distance_km": 13.5,
+                "signal": 0,
+                "source": "openmeteo",
+                "wmo_code": 95
+            },
+            {
+                "lat": 43.9955,
+                "lon": 9.8465,
+                "time": "2026-12-19T02:00:00+01:00",
+                "distance_km": 14.9,
+                "signal": 0,
+                "source": "openmeteo",
+                "wmo_code": 95
+            },
+            {
+                "lat": 44.17,
+                "lon": 9.686,
+                "time": "2026-12-19T02:00:00+01:00",
+                "distance_km": 10.2,
+                "signal": 0,
+                "source": "openmeteo",
+                "wmo_code": 95
+            }
+        ],
+        "total_in_window": 3,
+        "status": "alert",
         "last_send_ts": "2026-09-09T18:33:33.022814+02:00",
         "last_strike_count": 4
     },
