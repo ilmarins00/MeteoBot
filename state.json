@@ -181,20 +181,10 @@
         "status": "ok"
     },
     "fulmini": {
-        "last_check_ts": "2026-12-19T03:04:31.610601+01:00",
-        "recent_strikes": [
-            {
-                "lat": 44.1503,
-                "lon": 9.6594,
-                "time": "2026-12-19T02:43:00+01:00",
-                "distance_km": 11.3,
-                "signal": 0,
-                "source": "openmeteo",
-                "wmo_code": 95
-            }
-        ],
-        "total_in_window": 1,
-        "status": "alert",
+        "last_check_ts": "2026-12-19T03:19:23.246724+01:00",
+        "recent_strikes": [],
+        "total_in_window": 0,
+        "status": "ok",
         "last_send_ts": "2026-09-09T18:33:33.022814+02:00",
         "last_strike_count": 4
     },
