@@ -181,22 +181,13 @@
         "status": "ok"
     },
     "fulmini": {
-        "last_check_ts": "2026-12-19T00:48:54.533838+01:00",
+        "last_check_ts": "2026-12-19T01:04:29.200475+01:00",
         "recent_strikes": [
             {
                 "lat": 44.1927,
                 "lon": 9.6503,
                 "time": "2026-12-19T00:37:00+01:00",
                 "distance_km": 13.9,
-                "signal": 0,
-                "source": "openmeteo",
-                "wmo_code": 95
-            },
-            {
-                "lat": 44.0969,
-                "lon": 9.7151,
-                "time": "2026-12-19T00:31:00+01:00",
-                "distance_km": 7.2,
                 "signal": 0,
                 "source": "openmeteo",
                 "wmo_code": 95
@@ -209,9 +200,36 @@
                 "signal": 0,
                 "source": "openmeteo",
                 "wmo_code": 95
+            },
+            {
+                "lat": 44.131,
+                "lon": 9.6545,
+                "time": "2026-12-19T01:00:00+01:00",
+                "distance_km": 11.4,
+                "signal": 0,
+                "source": "openmeteo",
+                "wmo_code": 95
+            },
+            {
+                "lat": 44.0962,
+                "lon": 9.7783,
+                "time": "2026-12-19T01:00:00+01:00",
+                "distance_km": 3.5,
+                "signal": 0,
+                "source": "openmeteo",
+                "wmo_code": 95
+            },
+            {
+                "lat": 44.1277,
+                "lon": 9.7763,
+                "time": "2026-12-19T01:00:00+01:00",
+                "distance_km": 1.7,
+                "signal": 0,
+                "source": "openmeteo",
+                "wmo_code": 95
             }
         ],
-        "total_in_window": 3,
+        "total_in_window": 5,
         "status": "alert",
         "last_send_ts": "2026-09-09T18:33:33.022814+02:00",
         "last_strike_count": 4
