@@ -181,26 +181,8 @@
         "status": "ok"
     },
     "fulmini": {
-        "last_check_ts": "2026-12-20T09:34:15.091921+01:00",
+        "last_check_ts": "2026-12-20T09:49:39.273086+01:00",
         "recent_strikes": [
-            {
-                "lat": 44.1419,
-                "lon": 9.9629,
-                "time": "2026-12-20T09:12:00+01:00",
-                "distance_km": 13.3,
-                "signal": 0,
-                "source": "openmeteo",
-                "wmo_code": 95
-            },
-            {
-                "lat": 44.2208,
-                "lon": 9.7394,
-                "time": "2026-12-20T09:16:00+01:00",
-                "distance_km": 11.6,
-                "signal": 0,
-                "source": "openmeteo",
-                "wmo_code": 95
-            },
             {
                 "lat": 44.0543,
                 "lon": 9.7739,
@@ -209,9 +191,36 @@
                 "signal": 0,
                 "source": "openmeteo",
                 "wmo_code": 95
+            },
+            {
+                "lat": 44.12,
+                "lon": 9.84,
+                "time": "2026-12-20T09:40:00+01:00",
+                "distance_km": 3.5,
+                "signal": 0,
+                "source": "openmeteo",
+                "wmo_code": 95
+            },
+            {
+                "lat": 44.078,
+                "lon": 9.8706,
+                "time": "2026-12-20T09:28:00+01:00",
+                "distance_km": 7.9,
+                "signal": 0,
+                "source": "openmeteo",
+                "wmo_code": 95
+            },
+            {
+                "lat": 44.1764,
+                "lon": 9.814,
+                "time": "2026-12-20T09:23:00+01:00",
+                "distance_km": 5.8,
+                "signal": 0,
+                "source": "openmeteo",
+                "wmo_code": 95
             }
         ],
-        "total_in_window": 3,
+        "total_in_window": 4,
         "status": "alert",
         "last_send_ts": "2026-09-09T18:33:33.022814+02:00",
         "last_strike_count": 4
