@@ -8,7 +8,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import datetime
 from zoneinfo import ZoneInfo
 
-from api_builder import build_bulletin_json, build_full_site_json
+from api_builder import (
+    build_bulletin_json, build_full_site_json, validate_bulletin_data,
+    validate_zone_data,
+)
 from config import CITY_ZONES, LATITUDE, LONGITUDE, MARINE_POINTS
 from engine import run_pipeline
 from io_ingest import (
@@ -129,9 +132,17 @@ def main():
 
     try:
         general = build_location(LATITUDE, LONGITUDE, arpal_alert=arpal_alert)
+        validation_error = validate_bulletin_data(general, "previsione generale")
+        if validation_error:
+            raise ValueError(validation_error)
     except Exception as e:
         print(f"[generale] Fetch fallito ({e}), riuso l'ultima versione pubblicata")
         general = previous.get("forecast") if previous else None
+        if general is not None:
+            validation_error = validate_bulletin_data(general, "previsione generale precedente")
+            if validation_error:
+                print(f"[generale] Versione precedente non valida: {validation_error}")
+                general = None
     if general is None:
         print("[generale] Nessun dato disponibile (nuovo/nè fresco nè precedente): esco senza scrivere nulla")
         sys.exit(1)
@@ -159,16 +170,22 @@ def main():
             zone_id, zone = future_to_zone[future]
             print(f"[zone] {zone['label']}")
             try:
-                zones[zone_id] = future.result()
+                fresh_zone = future.result()
+                validation_error = validate_zone_data(fresh_zone, zone_id)
+                if validation_error:
+                    raise ValueError(validation_error)
+                zones[zone_id] = fresh_zone
             except Exception as e:
                 print(f"[zone] {zone['label']}: fetch fallito ({e})")
-                if zone_id in prev_zones:
+                previous_zone = prev_zones.get(zone_id)
+                previous_error = validate_zone_data(previous_zone, zone_id) if previous_zone else "zona precedente assente"
+                if previous_zone and not previous_error:
                     print(f"[zone] {zone['label']}: riuso l'ultima versione pubblicata")
-                    zones[zone_id] = prev_zones[zone_id]
+                    zones[zone_id] = previous_zone
                 else:
-                    print(f"[zone] {zone['label']}: nessun dato precedente, zona omessa in questo aggiornamento")
+                    print(f"[zone] {zone['label']}: nessuna versione valida da riusare ({previous_error})")
 
-    scores = [zone["current"].get("score", 0) for zone in zones.values()]
+    scores = [(zone.get("current") or {}).get("score", 0) for zone in zones.values()]
     zone_payload = {
         "zones": zones,
         "differenze_significative": max(scores) - min(scores) >= 1 if scores else False,

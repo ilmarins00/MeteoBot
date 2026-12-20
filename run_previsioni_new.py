@@ -614,6 +614,7 @@ def main():
         print("  ✓ docs/site_data.json generato")
     except Exception as e:
         print(f"  ✗ Errore generazione sito: {e}")
+        raise
 
     # ── Salva JSON ──────────────────────────────────────────────────────
     export_json({"messages": messages, "generated": now.isoformat()}, "previsioni_output.json")

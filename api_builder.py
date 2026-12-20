@@ -7,13 +7,15 @@ riorganizza dati già esistenti in una forma consumabile da un frontend.
 """
 
 import json
+import math
 import os
+import re
 import tempfile
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from typing import Dict, Any, List, Optional
 
-from config import REGION_ALERT_SOURCES
+from config import CITY_ZONES, REGION_ALERT_SOURCES
 
 
 # Sottoinsieme di params mostrato nella sezione "tecnica" del sito.
@@ -27,6 +29,98 @@ _TECHNICAL_FIELDS = [
     "vertical_velocity_700hPa_hpa_h", "geopotential_1_5PVU_m",
 ]
 _ROME = ZoneInfo("Europe/Rome")
+_VALID_WMO_CODES = {
+    0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67,
+    71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99,
+}
+_REQUIRED_HOURLY_FIELDS = ("T", "RH", "wind", "precip", "cloud", "wmo_code")
+_REQUIRED_DAY_KEYS = ("oggi", "domani", "dopodomani", "giorno4", "giorno5")
+
+
+def _is_finite_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def validate_bulletin_data(
+    day: Dict[str, Any],
+    context: str,
+    min_hourly_entries: int = 24,
+) -> Optional[str]:
+    """Valida il contratto dei dati richiesto dal selettore del sito."""
+    if not isinstance(day, dict):
+        return f"giornata mancante: {context}"
+    current = day.get("current")
+    if (
+        not isinstance(current, dict)
+        or not _is_finite_number(current.get("temp_c"))
+        or not _is_finite_number(current.get("wmo_code"))
+        or current["wmo_code"] not in _VALID_WMO_CODES
+    ):
+        return f"situazione attuale incompleta in {context}"
+    if not isinstance(day.get("risk_panel"), dict):
+        return f"rischi mancanti in {context}"
+
+    hourly = day.get("hourly")
+    if not isinstance(hourly, list) or len(hourly) < min_hourly_entries:
+        return f"serie oraria incompleta in {context}"
+    seen_times = set()
+    for index, hour in enumerate(hourly, start=1):
+        if not isinstance(hour, dict):
+            return f"ora {index} non valida in {context}"
+        for field in _REQUIRED_HOURLY_FIELDS:
+            value = hour.get(field)
+            if not _is_finite_number(value):
+                return f"{field} mancante o non numerico in {context}, ora {index}"
+        time_value = hour.get("time")
+        if not isinstance(time_value, str) or not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", time_value):
+            return f"orario non valido in {context}, ora {index}"
+        if time_value in seen_times:
+            return f"orari duplicati in {context}"
+        seen_times.add(time_value)
+        if hour["wmo_code"] not in _VALID_WMO_CODES:
+            return f"codice meteo non riconosciuto in {context}, ora {index}"
+        if (
+            hour["RH"] < 0 or hour["RH"] > 100
+            or hour["cloud"] < 0 or hour["cloud"] > 100
+            or hour["precip"] < 0 or hour["wind"] < 0
+        ):
+            return f"valore fuori scala in {context}, ora {index}"
+        if hour["precip"] >= 1 and hour["wmo_code"] == 0:
+            return f"pioggia incompatibile con cielo sereno in {context}, ora {index}"
+    return None
+
+
+def validate_zone_data(zone: Dict[str, Any], zone_id: str) -> Optional[str]:
+    if not isinstance(zone, dict) or not isinstance(zone.get("days"), dict):
+        return f"giornate mancanti per {zone_id}"
+    for day_key in _REQUIRED_DAY_KEYS:
+        minimum = 12 if day_key == "giorno5" else 24
+        error = validate_bulletin_data(zone["days"].get(day_key), f"{zone_id}/{day_key}", minimum)
+        if error:
+            return error
+    return None
+
+
+def validate_site_data(forecast: Dict[str, Any], zone_results: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Rifiuta payload incompleti prima che possano sostituire i dati pubblicati."""
+    if not isinstance(forecast, dict):
+        return "previsione generale mancante"
+    if not isinstance(zone_results, dict) or not isinstance(zone_results.get("zones"), dict):
+        return "zone mancanti"
+
+    general_error = validate_bulletin_data(forecast, "previsione generale")
+    if general_error:
+        return general_error
+
+    zones = zone_results["zones"]
+    missing_zones = [zone_id for zone_id in CITY_ZONES if not zones.get(zone_id)]
+    if missing_zones:
+        return f"zone mancanti: {', '.join(missing_zones)}"
+    for zone_id in CITY_ZONES:
+        error = validate_zone_data(zones[zone_id], zone_id)
+        if error:
+            return error
+    return None
 
 
 def _build_day_highlights(hourly: List[Dict[str, Any]]) -> List[Dict[str, str]]:
@@ -301,6 +395,10 @@ def build_full_site_json(
     Assembla il JSON finale che il sito consuma via fetch().
     Rimuove la chiave interna "_snapshot" prima di scrivere su disco.
     """
+    validation_error = validate_site_data(forecast, zone_results)
+    if validation_error:
+        raise ValueError(f"Payload sito non pubblicato: {validation_error}")
+
     forecast_clean = {k: v for k, v in forecast.items() if k != "_snapshot"}
 
     payload = {

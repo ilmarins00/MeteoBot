@@ -1126,6 +1126,18 @@ def _upgrade_wmo_for_storm(wmo, cape, shear, precip, thr) -> int:
     return wmo
 
 
+def _reconcile_wmo_precipitation(wmo: int, precip: float) -> int:
+    """Evita l'icona "sereno" quando il modello prevede pioggia significativa."""
+    amount = float(precip or 0)
+    if wmo == 0 and amount >= 1:
+        if amount >= 7.5:
+            return 65
+        if amount >= 2.5:
+            return 63
+        return 61
+    return wmo
+
+
 def build_day_hourly_list(
     day_hourly: Dict[str, Any],
     day_hourly_secondary: Optional[Dict[str, Any]] = None,
@@ -1194,6 +1206,7 @@ def build_day_hourly_list(
         cape_i = float(capes[i]) if i < len(capes) and capes[i] is not None else 0.0
         wmo_i = wmos[i] if i < len(wmos) else None
         wmo_i = _upgrade_wmo_for_storm(wmo_i, cape_i, wp["shear_0_6"], p, thr)
+        wmo_i = _reconcile_wmo_precipitation(wmo_i, p)
 
         pwat_h = ki_h = tt_h = dcape_h = scp_h = stp_h = mucape_h = None
         if len(p_prof) >= 4:

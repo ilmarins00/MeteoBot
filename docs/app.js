@@ -32,6 +32,7 @@ const ZONE_COORDS = {
 };
 const LA_SPEZIA_CENTER = [44.12, 9.87];
 const VALID_WMO_CODES = new Set([0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99]);
+const PRECIPITATION_WMO_CODES = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99]);
 const REQUIRED_HOURLY_FIELDS = ['T', 'RH', 'wind', 'precip', 'cloud', 'wmo_code'];
 const REQUIRED_DAY_KEYS = ['oggi', 'domani', 'dopodomani', 'giorno4', 'giorno5'];
 const MIN_HOURLY_ENTRIES = 24;
@@ -440,14 +441,7 @@ function closeArticle() {
 // Elenco in linguaggio semplice delle ultime modifiche al sito, leggibile
 // cliccando la scritta "Ultimo aggiornamento".
 const CHANGELOG_ITEMS = [
-  'Aggiunte le modalità Base e Avanzata: la modalità Base è predefinita, mentre Avanzata conserva tutti i dettagli tecnici e il confronto tra modelli',
-  'Aggiunto un controllo rigoroso dei dati pubblicati',
-  'Aggiornate le etichette dei rischi in Base e Avanzata e applicati i nuovi colori per i livelli di rischio',
-  'I livelli di rischio sono modificati',
-  'Il rischio pioggia ora considera le finestre mobili a 1, 3, 6, 12 e 24 ore',
-  'Aggiunto il rischio per temperature basse nel disagio fisiologico, oltre a quello per caldo e afa',
-  'Aggiunto il sistema per i temporali marittimi per determinare i temporali',
-  'Risoluzione di vari bug'
+  'Risoluzione di problemi frequenti che impedivano la visualizzazione del sito'
 ];
 function openChangelog() {
   const body = document.getElementById('changelog-body');
@@ -602,6 +596,13 @@ function fogCondition(h) {
 // Mappa il codice WMO (+ dati orari opzionali) su una delle 23 condizioni.
 function conditionFor(wmo, h) {
   if (wmo == null) return null;
+  const precipitation = h?.precip ?? h?.precip_rate_mm_h;
+  if (
+    PRECIPITATION_WMO_CODES.has(wmo)
+    && typeof precipitation === 'number'
+    && Number.isFinite(precipitation)
+    && precipitation <= 0
+  ) return skyCondition(h);
   const temp = h?.T ?? h?.temp_c;
   const isFreezingCold = typeof temp === 'number' && temp <= 1;
   if ([95, 96].includes(wmo)) return isFreezingCold ? 'temporale-nevoso' : 'temporali';
