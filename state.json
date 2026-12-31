@@ -191,8 +191,8 @@
     "storico_previsioni": {
         "oggi": {
             "score": 1.0,
-            "wind_gust_kmh": 56.9,
-            "rain_peak": 5.6
+            "wind_gust_kmh": 51.5,
+            "rain_peak": 2.0
         }
     }
 }
